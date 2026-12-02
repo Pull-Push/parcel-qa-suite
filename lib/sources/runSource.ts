@@ -6,6 +6,11 @@ export type SourceResult = {
     durationMs: number;
     error: string | null;
 }
+export type LookupResponse = {
+    regrid: SourceResult;
+    durham: SourceResult;
+}
+
 
 export async function runSource(
     source: ParcelSource,

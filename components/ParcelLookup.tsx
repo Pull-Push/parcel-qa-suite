@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import ParcelMap from "@/components/ParcelMap";
 import { decideLookup, geocodeAddress, type GeocodeMatch } from "@/lib/geocode";
 import type { Parcel } from "@/lib/sources/parcelSource";
-import type { SourceResult } from "@/lib/sources/runSource";
-
+import type { LookupResponse } from "@/lib/sources/runSource";
+import ParcelList from "./ParcelList";
 type Status =
 	| { kind: "idle" }
 	| { kind: "geocoding" }
@@ -16,8 +16,8 @@ type Status =
 			kind: "done";
 			match: GeocodeMatch;
 			warned: boolean;
-			result: SourceResult;
-	  }
+			result: LookupResponse;
+	}
 	| { kind: "error"; message: string };
 
 const ESTIMATED_ACCURACY = ["interpolated", "approximate"];
@@ -33,7 +33,7 @@ export default function ParcelLookup() {
 
 	const busy = status.kind === "geocoding" || status.kind === "loading";
 	const match = "match" in status ? status.match : null;
-	const parcels = status.kind === "done" ? status.result.parcels : NO_PARCELS;
+	const parcels = status.kind === "done" ? status.result.regrid.parcels : NO_PARCELS;
 
 	async function runLookup(found: GeocodeMatch, warned: boolean) {
 		setStatus({ kind: "loading", match: found, warned });
@@ -47,7 +47,7 @@ export default function ParcelLookup() {
 				kind: "done",
 				match: found,
 				warned,
-				result: body as SourceResult,
+				result: body as LookupResponse,
 			});
 		} catch (err) {
 			setStatus({ kind: "error", message: errorMessage(err) });
@@ -130,8 +130,8 @@ export default function ParcelLookup() {
 			{status.kind === "confirm" && (
 				<div className="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
 					<p className="text-amber-700">
-						Mapbox isn't confident this is the address you
-						meant. Did you mean{" "}
+						Mapbox isn't confident this is the address you meant.
+						Did you mean{" "}
 						<span className="font-semibold">
 							{status.match.matchedAddress}
 						</span>
@@ -158,41 +158,10 @@ export default function ParcelLookup() {
 				)}
 
 			{status.kind === "done" && (
-				<div className="rounded border p-3 text-sm">
-					{status.result.error ? (
-						<p className="text-red-700">
-							{status.result.source} lookup failed:{" "}
-							{status.result.error}
-						</p>
-					) : status.result.parcels.length === 0 ? (
-						<p>Durham County has no parcel at this point.</p>
-					) : (
-						<>
-							{status.result.parcels.length > 1 && (
-								<p className="mb-2 font-semibold">
-									{status.result.parcels.length} parcels at
-									this point (stacked, e.g. condos)
-								</p>
-							)}
-							{status.result.parcels.map((p) => (
-								<div key={p.sourceId} className="mb-2">
-									<p className="font-semibold">
-										{p.owner ?? "Owner unknown"}
-									</p>
-									<p>{p.address ?? "No address on record"}</p>
-									<p className="text-gray-600">
-										PIN {p.pin ?? "none"} ·{" "}
-										{p.statedAcres ?? "?"} acres
-									</p>
-								</div>
-							))}
-						</>
-					)}
-					<p className="mt-1 text-xs text-gray-500">
-						Source: {status.result.source} ·{" "}
-						{status.result.durationMs} ms
-					</p>
-				</div>
+				<>
+					<ParcelList result={status.result.regrid} name={"Regrid"} primary={true} />
+					<ParcelList result={status.result.durham} name={"Durham"} primary={false} />
+				</>
 			)}
 
 			<ParcelMap point={match?.point ?? null} parcels={parcels} />
