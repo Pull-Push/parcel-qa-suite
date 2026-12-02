@@ -129,8 +129,8 @@ export default function ParcelLookup() {
 
 			{status.kind === "confirm" && (
 				<div className="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
-					<p>
-						Mapbox isn&apos;t confident this is the address you
+					<p className="text-amber-700">
+						Mapbox isn't confident this is the address you
 						meant. Did you mean{" "}
 						<span className="font-semibold">
 							{status.match.matchedAddress}
