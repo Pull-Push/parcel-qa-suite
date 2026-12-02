@@ -8,7 +8,7 @@ export type LookupDecision = "run" | "warn" | "confirm";
 
 export type GeocodeMatch = {
 	point: LngLat;
-	matchAddress: string;
+	matchedAddress: string;
 	accuracy: string | null;
 	confidence: Confidence | null;
 };
@@ -39,7 +39,7 @@ export function toGeocodeMatch(body: unknown): GeocodeMatch | null {
 
 	return {
 		point: { lng, lat },
-		matchAddress: props.full_address ?? "unknown address",
+		matchedAddress: props.full_address ?? "unknown address",
 		accuracy: props.coordinates?.accuracy ?? null,
 		confidence: props.match_code?.confidence ?? null,
 	};
