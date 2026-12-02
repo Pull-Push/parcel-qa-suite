@@ -1,19 +1,9 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import type { LngLat, Parcel, ParcelSource } from "./parcelSource";
-
+import { textOrNull, numberOrNull } from "./normalize";
 const QUERY_URL =   "https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/ArcGIS/rest/services/Parcels_NEW/FeatureServer/0/query";
 
 type DurhamFeature = Feature<Polygon | MultiPolygon>
-
-function textOrNull(value: unknown): string | null {
-    if(typeof value !== "string") return null;
-    const trimmed = value.trim();
-    return trimmed === "" ? null : trimmed;
-}
-
-function numberOrNull(value: unknown): number | null{
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
 
 export function toParcel(feature: DurhamFeature): Parcel{
     const props = feature.properties ?? {};
