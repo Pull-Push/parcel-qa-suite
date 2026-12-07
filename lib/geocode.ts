@@ -21,7 +21,9 @@ type GeocodeResponse = {
 		properties: {
 			context?:{
 				district?:{name?: string},
-				region?:{region_code?: string,}
+				region?:{region_code?: string, region_code_full?: string},
+				place?:{name?: string},
+				country?:{country_code?: string}
 			};
 			full_address?: string;
 			coordinates?: { accuracy?: string };
@@ -42,14 +44,16 @@ export function toGeocodeMatch(body: unknown): GeocodeMatch | null {
 
 	const [lng, lat] = feature.geometry.coordinates;
 	const props = feature.properties;
-
+	
+	const isPuertoRico:boolean = props.context?.country?.country_code === "PR"
+	
 	return {
 		point: { lng, lat },
 		matchedAddress: props.full_address ?? "unknown address",
 		accuracy: props.coordinates?.accuracy ?? null,
 		confidence: props.match_code?.confidence ?? null,
-		county: props.context?.district?.name ?? null,
-		stateCode: props.context?.region?.region_code ?? null,
+		county: isPuertoRico? props.context?.place?.name ?? null :props.context?.district?.name ?? null,
+		stateCode: isPuertoRico? 'PR' :props.context?.region?.region_code ?? null,
 	};
 }
 
