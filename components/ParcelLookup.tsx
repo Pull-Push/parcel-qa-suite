@@ -6,6 +6,8 @@ import { decideLookup, geocodeAddress, type GeocodeMatch } from "@/lib/geocode";
 import type { Parcel } from "@/lib/sources/parcelSource";
 import type { LookupResponse } from "@/lib/sources/runSource";
 import ParcelList from "./ParcelList";
+import { allowedLocations, checkCoverage } from "@/lib/coverage";
+
 type Status =
 	| { kind: "idle" }
 	| { kind: "geocoding" }
@@ -18,7 +20,8 @@ type Status =
 			warned: boolean;
 			result: LookupResponse;
 	}
-	| { kind: "error"; message: string };
+	| { kind: "error"; message: string }
+	| { kind: "outside-coverage"; match: GeocodeMatch };
 
 const ESTIMATED_ACCURACY = ["interpolated", "approximate"];
 const NO_PARCELS: Parcel[] = [];
@@ -33,9 +36,15 @@ export default function ParcelLookup() {
 
 	const busy = status.kind === "geocoding" || status.kind === "loading";
 	const match = "match" in status ? status.match : null;
-	const parcels = status.kind === "done" ? status.result.regrid.parcels : NO_PARCELS;
+	const parcels =
+		status.kind === "done" ? status.result.regrid.parcels : NO_PARCELS;
 
 	async function runLookup(found: GeocodeMatch, warned: boolean) {
+		const coverageCheck = checkCoverage(found.county, found.stateCode);
+		if (coverageCheck === "Not Covered") {
+			setStatus({ kind: "outside-coverage", match: found });
+			return;
+		}
 		setStatus({ kind: "loading", match: found, warned });
 		try {
 			const { lng, lat } = found.point;
@@ -102,14 +111,26 @@ export default function ParcelLookup() {
 						<span className="font-semibold">Matched address:</span>{" "}
 						{match.matchedAddress}
 					</p>
-						{match.county !== null ? 
-							<p className="font-semibold text-gray-400 inline-block">{match.county},&nbsp;</p> : 
-							<p className="font-semibold text-gray-400"> County: Unknown, </p>
-						}
-						{match.stateCode !== null ?
-							<p className="font-semibold text-gray-400 inline-block">{match.stateCode} </p> : 
-							<p className="font-semibold text-gray-400"> State: Unknown </p>
-					}
+					{match.county !== null ? (
+						<p className="font-semibold text-gray-400 inline-block">
+							{match.county},&nbsp;
+						</p>
+					) : (
+						<p className="font-semibold text-gray-400">
+							{" "}
+							County: Unknown,{" "}
+						</p>
+					)}
+					{match.stateCode !== null ? (
+						<p className="font-semibold text-gray-400 inline-block">
+							{match.stateCode}{" "}
+						</p>
+					) : (
+						<p className="font-semibold text-gray-400">
+							{" "}
+							State: Unknown{" "}
+						</p>
+					)}
 					<p className="text-gray-600">
 						Accuracy: {match.accuracy ?? "unknown"} · Confidence:{" "}
 						{match.confidence ?? "unknown"}
@@ -167,11 +188,30 @@ export default function ParcelLookup() {
 
 			{status.kind === "done" && (
 				<>
-					<ParcelList result={status.result.regrid} name={"Regrid"} primary={true} />
-					<ParcelList result={status.result.durham} name={"Durham"} primary={false} />
+					<ParcelList
+						result={status.result.regrid}
+						name={"Regrid"}
+						primary={true}
+					/>
+					<ParcelList
+						result={status.result.durham}
+						name={"Durham"}
+						primary={false}
+					/>
 				</>
 			)}
-
+			{status.kind === "outside-coverage" && (
+				<>
+					<p>
+						{match?.county}, {match?.stateCode} is not in the Approved Trial County
+						List:
+					</p>
+					<p>Approved Counties:</p>
+					{allowedLocations.map((location) => (
+						<p key={location}>{location}</p>
+					))}
+				</>
+			)}
 			<ParcelMap point={match?.point ?? null} parcels={parcels} />
 		</div>
 	);
