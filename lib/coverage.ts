@@ -1,4 +1,4 @@
-// TRIAL API COUNTIES 
+// TRIAL API COUNTIES
 // Marion County, Indiana
 // 202 Alabama St Indianapolis IN 46204
 // - WORKS - https://api.mapbox.com/search/geocode/v6/forward?q=202%20Alabama%20St%20Indianapolis%20IN%2046204&country=us&types=address&limit=1&access_token={MAPBOX_PUBLIC_TOKEN}
@@ -26,3 +26,25 @@
 // Gurabo Municipio, Puerto Rico
 // 19 Calle E, Gurabo, 00778, Puerto Rico
 // - WORKS - https://api.mapbox.com/search/geocode/v6/forward?q=19%20Calle%20E,%20Gurabo,%2000778,%20Puerto%20Rico&country=us&types=address&limit=1&access_token={MAPBOX_PUBLIC_TOKEN}
+
+export const allowedLocations = [
+	"Marion County, IN",
+	"Dallas County, TX",
+	"Wilson County, TN",
+	"Durham County, NC",
+	"Fillmore County, NE",
+	"Clark County, WI",
+    "Gurabo, PR"
+];
+
+type isCovered = "Covered" | "Not Covered" | "Unknown";
+
+export function checkCoverage(
+	county: string | null,
+	stateCode: string | null,
+): isCovered {
+    if(!county || !stateCode) return "Unknown"
+    const combined = county.concat(", ", stateCode)
+    if(!allowedLocations.includes(combined)) return "Not Covered"
+    return "Covered"
+}
