@@ -102,6 +102,14 @@ export default function ParcelLookup() {
 						<span className="font-semibold">Matched address:</span>{" "}
 						{match.matchedAddress}
 					</p>
+						{match.county !== null ? 
+							<p className="font-semibold text-gray-400 inline-block">{match.county},&nbsp;</p> : 
+							<p className="font-semibold text-gray-400"> County: Unknown, </p>
+						}
+						{match.stateCode !== null ?
+							<p className="font-semibold text-gray-400 inline-block">{match.stateCode} </p> : 
+							<p className="font-semibold text-gray-400"> State: Unknown </p>
+					}
 					<p className="text-gray-600">
 						Accuracy: {match.accuracy ?? "unknown"} · Confidence:{" "}
 						{match.confidence ?? "unknown"}

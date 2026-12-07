@@ -11,12 +11,18 @@ export type GeocodeMatch = {
 	matchedAddress: string;
 	accuracy: string | null;
 	confidence: Confidence | null;
+	county: string | null;
+	stateCode: string| null;
 };
 
 type GeocodeResponse = {
 	features?: Array<{
 		geometry: { coordinates: [number, number] };
 		properties: {
+			context?:{
+				district?:{name?: string},
+				region?:{region_code?: string,}
+			};
 			full_address?: string;
 			coordinates?: { accuracy?: string };
 			match_code?: { confidence?: Confidence };
@@ -42,6 +48,8 @@ export function toGeocodeMatch(body: unknown): GeocodeMatch | null {
 		matchedAddress: props.full_address ?? "unknown address",
 		accuracy: props.coordinates?.accuracy ?? null,
 		confidence: props.match_code?.confidence ?? null,
+		county: props.context?.district?.name ?? null,
+		stateCode: props.context?.region?.region_code ?? null,
 	};
 }
 
@@ -50,7 +58,7 @@ export async function geocodeAddress(
 	signal?: AbortSignal,
 ): Promise<GeocodeMatch | null> {
 	const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-	if (!token) throw new Error("NEXT_PUCLIC_MAPBOX_TOKEN is not set");
+	if (!token) throw new Error("NEXT_PUBLIC_MAPBOX_TOKEN is not set");
 
 	const params = new URLSearchParams({
 		q: address,
