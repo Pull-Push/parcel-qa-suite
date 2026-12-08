@@ -46,6 +46,7 @@ export default function ParcelLookup() {
 		status.kind === "done" ? status.result.regrid.parcels : NO_PARCELS;
 
 	async function runLookup(found: GeocodeMatch, warned: boolean) {
+
 		const coverageCheck = checkCoverage(found.county, found.stateCode);
 		if (coverageCheck === "Not Covered") {
 			setStatus({ kind: "outside-coverage", match: found });
@@ -56,7 +57,10 @@ export default function ParcelLookup() {
 		setStatus({ kind: "loading", match: found, warned, coverageUnknown });
 		try {
 			const { lng, lat } = found.point;
-			const response = await fetch(`/api/parcels?lng=${lng}&lat=${lat}`);
+			const query = new URLSearchParams({lng: String(lng), lat: String(lat )});
+			if(found.county) query.set("county", found.county)
+			if(found.stateCode) query.set('state', found.stateCode)
+			const response = await fetch(`/api/parcels?${query}`);
 			const body = await response.json();
 			if (!response.ok)
 				throw new Error(body.error ?? `HTTP ${response.status}`);
@@ -202,11 +206,16 @@ export default function ParcelLookup() {
 						name={"Regrid"}
 						primary={true}
 					/>
-					<ParcelList
-						result={status.result.durham}
-						name={"Durham"}
-						primary={false}
-					/>
+					{status.result.county? (
+						<ParcelList
+							result={status.result.county}
+							name={status.match.county ?? 'County'}
+							primary={false}
+						/>
+						
+					): (
+						<p>County records aren't available for {status.match.county ?? 'this county'} yet</p>
+					)}
 				</>
 			)}
 			{status.kind === "outside-coverage" && (

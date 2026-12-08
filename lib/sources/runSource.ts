@@ -8,7 +8,7 @@ export type SourceResult = {
 }
 export type LookupResponse = {
     regrid: SourceResult;
-    durham: SourceResult;
+    county: SourceResult | null;
 }
 
 

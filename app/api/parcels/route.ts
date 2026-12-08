@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { durhamSource } from "@/lib/sources/durhamArcgis";
 import { regridSource } from "@/lib/sources/regridApi";
 import { runSource, LookupResponse } from "@/lib/sources/runSource";
+import { countySourceFor } from "@/lib/sources/countySources";
 
 function parseCoordinates(
 	value: string | null,
@@ -15,6 +15,8 @@ function parseCoordinates(
 
 export async function GET(request: NextRequest) {
 	const params = request.nextUrl.searchParams;
+	const countyName = params.get("county");
+	const stateCode = params.get("state");
 	const lng = parseCoordinates(params.get("lng"), -180, 180);
 	const lat = parseCoordinates(params.get("lat"), -90, 90);
 
@@ -26,13 +28,18 @@ export async function GET(request: NextRequest) {
 			{ status: 400 },
 		);
 	}
-	const [regrid, durham] = await Promise.all([
+
+	const countySource = countySourceFor(countyName, stateCode);
+
+	const [regrid, county] = await Promise.all([
 		runSource(regridSource, { lng, lat }),
-		runSource(durhamSource, { lng, lat }),
+		countySource
+			? runSource(countySource, { lng, lat })
+			: Promise.resolve(null),
 	]);
 	const lookups: LookupResponse = {
 		regrid,
-		durham,
+		county,
 	};
 	return Response.json(lookups);
 }
