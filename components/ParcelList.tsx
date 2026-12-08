@@ -12,11 +12,11 @@ export default function ParcelList({result, name, primary}:ParcelListProps){
             <h2>{name}</h2>
         {result.error ? (
 						<p className="text-red-700">
-							Error searching {name}'s records ':{" "}
+							Error searching {name}'s records:{" "}
 							{result.error}
 						</p>
 					) : result.parcels.length === 0 ? (
-						<p>No parcels found in {name}'s records'.</p>
+						<p>No parcels found in {name}'s records.</p>
 					) : (
 						<>
 							{result.parcels.length > 1 && (

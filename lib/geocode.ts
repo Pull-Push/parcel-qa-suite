@@ -46,7 +46,7 @@ export function toGeocodeMatch(body: unknown): GeocodeMatch | null {
 	const props = feature.properties;
 	
 	const isPuertoRico:boolean = props.context?.country?.country_code === "PR"
-	
+
 	return {
 		point: { lng, lat },
 		matchedAddress: props.full_address ?? "unknown address",

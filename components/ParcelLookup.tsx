@@ -13,11 +13,17 @@ type Status =
 	| { kind: "geocoding" }
 	| { kind: "not-found" }
 	| { kind: "confirm"; match: GeocodeMatch }
-	| { kind: "loading"; match: GeocodeMatch; warned: boolean }
+	| { 
+			kind: "loading";
+			match: GeocodeMatch; 
+			warned: boolean; 
+			coverageUnknown: boolean; 
+		}
 	| {
 			kind: "done";
 			match: GeocodeMatch;
 			warned: boolean;
+			coverageUnknown: boolean;
 			result: LookupResponse;
 	}
 	| { kind: "error"; message: string }
@@ -45,7 +51,9 @@ export default function ParcelLookup() {
 			setStatus({ kind: "outside-coverage", match: found });
 			return;
 		}
-		setStatus({ kind: "loading", match: found, warned });
+		const coverageUnknown = coverageCheck === "Unknown"
+
+		setStatus({ kind: "loading", match: found, warned, coverageUnknown });
 		try {
 			const { lng, lat } = found.point;
 			const response = await fetch(`/api/parcels?lng=${lng}&lat=${lat}`);
@@ -56,6 +64,7 @@ export default function ParcelLookup() {
 				kind: "done",
 				match: found,
 				warned,
+				coverageUnknown,
 				result: body as LookupResponse,
 			});
 		} catch (err) {
@@ -81,7 +90,7 @@ export default function ParcelLookup() {
 				setStatus({ kind: "confirm", match: found });
 				return;
 			}
-			await runLookup(found, decision === "warn");
+			await runLookup(found,decision === "warn",);
 		} catch (err) {
 			setStatus({ kind: "error", message: errorMessage(err) });
 		}
@@ -203,7 +212,7 @@ export default function ParcelLookup() {
 			{status.kind === "outside-coverage" && (
 				<>
 					<p>
-						{match?.county}, {match?.stateCode} is not in the Approved Trial County
+						{status.match.county}, {status.match.stateCode} is not in the Approved Trial County
 						List:
 					</p>
 					<p>Approved Counties:</p>
@@ -211,6 +220,9 @@ export default function ParcelLookup() {
 						<p key={location}>{location}</p>
 					))}
 				</>
+			)}
+			{status.kind === "done" && status.coverageUnknown && parcels.length === 0 && !status.result.regrid.error && (
+				<p className="text-red-700">No parcels found, and coverage couldn't be determined, because Mapbox didn't report a county for this address</p>
 			)}
 			<ParcelMap point={match?.point ?? null} parcels={parcels} />
 		</div>
