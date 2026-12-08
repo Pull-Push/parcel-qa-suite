@@ -39,12 +39,18 @@ export const allowedLocations = [
 
 type isCovered = "Covered" | "Not Covered" | "Unknown";
 
+export function combiner(county:string, stateCode:string):string{
+    const combined = ((county.trim()).concat(", ", stateCode.trim()))
+    return combined
+}
+
+
 export function checkCoverage(
 	county: string | null,
 	stateCode: string | null,
 ): isCovered {
     if(!county || !stateCode) return "Unknown"
-    const combined = county.concat(", ", stateCode)
+    const combined = combiner(county, stateCode)
     if(!allowedLocations.includes(combined)) return "Not Covered"
     return "Covered"
 }
