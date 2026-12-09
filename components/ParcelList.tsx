@@ -8,8 +8,8 @@ type ParcelListProps = {
 
 export default function ParcelList({result, name, primary}:ParcelListProps){
     return(
-        <div className="rounded border p-3 text-sm">
-            <h2>{name}</h2>
+        <div className={`rounded border p-3 text-sm ${primary ? 'border-2 border-blue-500 ': 'border-1 border-grey-200'}`}>
+            <h2 className={`${primary ? 'text-xl font-bold' : 'text-sm font-light'}`}>{primary ? 'Primary Source': 'Secondary Source'} - {name}</h2>
         {result.error ? (
 						<p className="text-red-700">
 							Error searching {name}'s records:{" "}
@@ -40,7 +40,7 @@ export default function ParcelList({result, name, primary}:ParcelListProps){
 						</>
 					)}
 					<p className="mt-1 text-xs text-gray-500">
-						Source: {name} ·responded in {result.durationMs} ms
+						Responded in {result.durationMs} ms
 					</p>
                     </div>
     )

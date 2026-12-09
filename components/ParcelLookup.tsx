@@ -214,21 +214,23 @@ export default function ParcelLookup() {
 						/>
 						
 					): (
-						<p>County records aren't available for {status.match.county ?? 'this county'} yet</p>
-					)}
+						<div className="border rounded p-3">
+							<p className="text-amber-700">County records aren't available for {status.match.county ?? 'this county'} yet</p>
+						</div>
+						)}
 				</>
 			)}
 			{status.kind === "outside-coverage" && (
-				<>
-					<p>
+				<div className="rounded border p-3">
+					<p className="text-lg text-red-700">
 						{status.match.county}, {status.match.stateCode} is not in the Approved Trial County
 						List:
 					</p>
-					<p>Approved Counties:</p>
+					<p className="pt-2">Approved Counties:</p>
 					{allowedLocations.map((location) => (
 						<p key={location}>{location}</p>
 					))}
-				</>
+				</div>
 			)}
 			{status.kind === "done" && status.coverageUnknown && parcels.length === 0 && !status.result.regrid.error && (
 				<p className="text-red-700">No parcels found, and coverage couldn't be determined, because Mapbox didn't report a county for this address</p>
